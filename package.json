@@ -1,0 +1,15 @@
+{
+  "name": "orgon-discount-bond",
+  "version": "2.0.0",
+  "private": true,
+  "description": "OrgonDiscountBond — дисконтная облигация стандарта oRC-200R (профиль oRC-200R-DB) в сети Orgon",
+  "license": "MIT",
+  "scripts": {
+    "test": "node test/diff.cjs"
+  },
+  "devDependencies": {
+    "ethers": "^6.13.0",
+    "ganache": "^7.9.2",
+    "solc": "0.8.18"
+  }
+}
