@@ -52,7 +52,7 @@ function decode(e) {
   const NAME = { [adm]: 'казначейство', [a]: 'A', [b]: 'B', [c]: 'C', [x]: 'X', [out]: 'OUT' };
   const ACC = [adm, a, b, c, x, out];
   const warp = async s => { await provider.send('evm_increaseTime', [s]); await provider.send('evm_mine', []); };
-  const now = async () => (await provider.getBlock('latest')).timestamp;
+  const now = async () => parseInt((await provider.send('eth_getBlockByNumber', ['latest', false])).timestamp);
   const warpTo = async t => { const n = await now(); if (t > n) await warp(t - n); };
 
   const usd = await new ethers.ContractFactory(st.abi, '0x' + st.evm.bytecode.object, ADM).deploy().then(c => c.waitForDeployment());
