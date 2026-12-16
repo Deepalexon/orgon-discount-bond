@@ -20,7 +20,8 @@ pragma solidity >=0.8.18 <0.9.0;
  *    - supportsInterface (ERC-165) и standard().
  *
  *  Профиль подключает свою экономику через внутренние хуки:
- *    _checkPlacementWindow, _tradingClosed, _checkPlacementPayment, _retiredSupply.
+ *    _checkPlacementWindow, _tradingClosed, _checkPlacementPayment, _retiredSupply,
+ *    _beforeBalanceChange (необязательный: учёт выплат по балансам, профиль CB).
  *
  *  Сеть: Orgon (TVM, java-tron 4.7.8). Компилятор: tron-solc 0.8.18, оптимизатор 200
  *  (или новее с evmVersion "shanghai": опкодов Cancun в TVM Orgon нет).
@@ -366,6 +367,10 @@ abstract contract ORC200R {
     /// @dev Сколько бумаг выбыло из обращения (погашено, аннулировано) и не может быть выпущено снова.
     function _retiredSupply() internal view virtual returns (uint256);
 
+    /// @dev Вызывается до изменения баланса `account` (перевод, выпуск, погашение, аннулирование).
+    ///      По умолчанию ничего не делает.
+    function _beforeBalanceChange(address account) internal virtual {}
+
     // =========================================================================
     //  Внутренние функции
     // =========================================================================
@@ -390,6 +395,8 @@ abstract contract ORC200R {
         require(amount > 0, "Bond: zero amount");
         uint256 bal = balanceOf[from];
         require(bal >= amount, "Bond: insufficient balance");
+        _beforeBalanceChange(from);
+        _beforeBalanceChange(to);
         unchecked {
             balanceOf[from] = bal - amount;
         }
@@ -400,6 +407,7 @@ abstract contract ORC200R {
     }
 
     function _mint(address to, uint256 amount) internal {
+        _beforeBalanceChange(to);
         totalSupply += amount;
         balanceOf[to] += amount;
         _addHolder(to);
@@ -410,6 +418,7 @@ abstract contract ORC200R {
         require(amount > 0, "Bond: zero amount");
         uint256 bal = balanceOf[from];
         require(bal >= amount, "Bond: insufficient balance");
+        _beforeBalanceChange(from);
         unchecked {
             balanceOf[from] = bal - amount;
             totalSupply -= amount;
